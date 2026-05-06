@@ -43,8 +43,24 @@ TOPICS = {
     "stats": {
         "label": "📐 Probability & Statistics for Trading",
         "summary": "Kelly criterion, Bayesian updating, expected value, distribution thinking",
-        "ready": False,
-        "tools": [],
+        "ready": True,
+        "tools": [
+            {
+                "title": "🎲 Kelly Criterion",
+                "desc": "Find the optimal bet size, then simulate why over-betting destroys you. The most useful idea in position sizing.",
+                "page": "pages/03_kelly.py",
+            },
+            {
+                "title": "🎢 Variance Simulator",
+                "desc": "Run thousands of trade sequences with positive edge. See how wide the outcome distribution actually is.",
+                "page": "pages/04_variance.py",
+            },
+            {
+                "title": "🧮 Bayesian Updater",
+                "desc": "Start with a prior, layer in evidence, watch your belief update the right way. Pre-built trading scenarios.",
+                "page": "pages/05_bayes.py",
+            },
+        ],
     },
     "risk": {
         "label": "🛡 Risk Management",
