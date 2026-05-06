@@ -1,9 +1,7 @@
-"""Mastery — options theory learning surface.
+"""Mastery — pick a topic, immerse, internalize.
 
-Run locally:
+Run:
     streamlit run main.py
-
-Open the pages from the left sidebar.
 """
 import streamlit as st
 
@@ -13,42 +11,121 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("Mastery")
-st.caption("A focused learning surface for options theory — drills, payoff diagrams, Black-Scholes intuition.")
 
-st.markdown("""
-Welcome. Pick a tool from the sidebar:
+# ── Topic registry ───────────────────────────────────────────
+# Add a new entry here to expose a new learning area.
+# Each tool's `page` is a path relative to this main.py.
 
-### 🎯 Options Drill
-Practice picking the right strategy for a given market scenario. Each round shows you a setup
-(IV rank, direction view, time horizon, catalyst) and asks you to pick the appropriate structure
-from a list. After you submit, you see **why the right answer fits** and **why each wrong choice doesn't**.
+TOPICS = {
+    "options": {
+        "label": "📊 Options Theory",
+        "summary": "Strategies, Greeks, payoff diagrams, Black-Scholes intuition",
+        "ready": True,
+        "tools": [
+            {
+                "title": "🎯 Strategy Drill",
+                "desc": "Random market scenarios → pick the right structure → see why right answers fit and why others don't.",
+                "page": "pages/01_drill.py",
+            },
+            {
+                "title": "🧪 Black-Scholes Playground",
+                "desc": "Interactive pricer: drag sliders for spot/strike/IV/days, watch Greeks + P&L curves respond live.",
+                "page": "pages/02_pricer.py",
+            },
+        ],
+    },
+    "macro": {
+        "label": "🌍 Macro & Markets",
+        "summary": "Fed cycles, rates, yield curves, vol regimes, sector rotation",
+        "ready": False,
+        "tools": [],
+    },
+    "stats": {
+        "label": "📐 Probability & Statistics for Trading",
+        "summary": "Kelly criterion, Bayesian updating, expected value, distribution thinking",
+        "ready": False,
+        "tools": [],
+    },
+    "risk": {
+        "label": "🛡 Risk Management",
+        "summary": "Position sizing, drawdown discipline, portfolio Greeks, correlation traps",
+        "ready": False,
+        "tools": [],
+    },
+    "behavioral": {
+        "label": "🧠 Behavioral Finance",
+        "summary": "Cognitive biases, narrative traps, why edges decay, the trader's mindset",
+        "ready": False,
+        "tools": [],
+    },
+    "ml_trading": {
+        "label": "🤖 ML for Trading",
+        "summary": "Feature engineering, walk-forward validation, regime models, why most ML in finance fails",
+        "ready": False,
+        "tools": [],
+    },
+}
 
-Three modes:
-- **Scenario Quiz** — pick the strategy for the setup
-- **Greeks Quiz** — identify Δ / Θ / V signs for each strategy
-- **Cheat Sheet** — printable reference for all 12 covered strategies
 
-### 🧪 Black-Scholes Pricer
-Build intuition for option pricing by adjusting inputs and watching everything respond:
+# ── Header ───────────────────────────────────────────────────
 
-- **Pricer** — sliders for spot, strike, days, IV, rate → live price + all 5 Greeks + dual P&L curve
-- **Greeks vs Strike** — see how Δ, Γ, Θ, V change across strikes
-- **IV Solver** — input a market price, get the IV that produced it (Newton-Raphson)
-- **Two-leg Compare** — build any spread, see net Greeks + combined P&L
+st.title("🎓 Mastery")
+st.markdown("### Pick your poison.")
+st.caption("Pick a topic and immerse. Add 10 minutes a day, internalize over weeks.")
 
----
+st.divider()
 
-### Why this exists
-Options strategies feel abstract until you've drilled them dozens of times in different contexts.
-This is the equivalent of flashcards + interactive demonstrations. Aim for **10 minutes a day**
-across the two tools — by end of week, the patterns become intuitive.
 
-### Strategies covered (12)
-Long Call, Long Put, Bull Call Spread, Bear Put Spread, Bull Put Spread, Bear Call Spread,
-Iron Condor, Long Straddle, Long Strangle, Calendar Spread, Covered Call, Cash-Secured Put.
+# ── Topic selector ───────────────────────────────────────────
 
-### Greeks covered (5)
-Delta (direction exposure), Gamma (convexity), Theta (time decay), Vega (IV sensitivity),
-Rho (rate sensitivity).
-""")
+choice_keys = list(TOPICS.keys())
+default_idx = 0  # Options first
+
+
+def _label_for(k):
+    t = TOPICS[k]
+    return t["label"] + ("" if t["ready"] else "  (coming soon)")
+
+
+choice = st.selectbox(
+    "Topic",
+    options=choice_keys,
+    index=default_idx,
+    format_func=_label_for,
+    label_visibility="collapsed",
+)
+
+topic = TOPICS[choice]
+st.markdown(f"#### {topic['label']}")
+st.caption(topic["summary"])
+st.markdown("")
+
+
+# ── Tool grid for the chosen topic ───────────────────────────
+
+if not topic["ready"]:
+    st.info("This topic is queued for a future session. Tell me what you want here, and I'll build it next.")
+elif not topic["tools"]:
+    st.warning("Topic is marked ready but has no tools yet.")
+else:
+    cols = st.columns(len(topic["tools"]))
+    for col, tool in zip(cols, topic["tools"]):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"### {tool['title']}")
+                st.caption(tool["desc"])
+                if st.button("Launch →", key=tool["page"], use_container_width=True, type="primary"):
+                    st.switch_page(tool["page"])
+
+
+# ── Footer / roadmap hint ────────────────────────────────────
+
+st.divider()
+ready_count = sum(1 for t in TOPICS.values() if t["ready"])
+total_count = len(TOPICS)
+st.caption(f"**{ready_count} of {total_count}** topics live. New topics added as you decide what's next.")
+
+with st.expander("What's queued"):
+    for k, t in TOPICS.items():
+        status = "✅" if t["ready"] else "🔜"
+        st.markdown(f"- {status} **{t['label']}** — {t['summary']}")
