@@ -60,6 +60,11 @@ TOPICS = {
                 "desc": "Start with a prior, layer in evidence, watch your belief update the right way. Pre-built trading scenarios.",
                 "page": "pages/05_bayes.py",
             },
+            {
+                "title": "📏 Trade Sizer",
+                "desc": "Kelly applied as a real position-sizing tool. Inputs bankroll + edge → outputs # contracts at full/half/quarter Kelly with confidence and correlation adjustments.",
+                "page": "pages/06_sizer.py",
+            },
         ],
     },
     "risk": {
